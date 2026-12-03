@@ -117,6 +117,31 @@
 	$: personalFile = personalDraft ? fileLinkState(personalDraft.url) : null;
 	$: personalFileLink = personalFile && !('error' in personalFile) ? personalFile : null;
 	$: if (personalDraft && !personalFileLink && personalDraft.fileType) personalDraft.fileType = null;
+	// When a destination becomes a file path, default to the File Type background and keep the
+	// type in step with the file's extension until someone picks a type by hand.
+	let draftWasFile = false,
+		draftFileTypeAuto = false;
+	$: {
+		const path = draftFileLink?.path ?? null;
+		if (path && !draftWasFile && draft.bgMode === 'color') {
+			draft.bgMode = 'file';
+			localBackgroundSource = 'file';
+			draftFileTypeAuto = true;
+		}
+		if (path && draft.bgMode === 'file' && (draftFileTypeAuto || !draft.fileType))
+			draft.fileType = inferFileType(path);
+		draftWasFile = path !== null;
+	}
+	let personalWasFile = false,
+		personalFileTypeAuto = false;
+	$: {
+		const path = personalFileLink?.path ?? null;
+		if (personalDraft && path) {
+			if (!personalWasFile && !personalDraft.fileType) personalFileTypeAuto = true;
+			if (personalFileTypeAuto) personalDraft.fileType = inferFileType(path);
+		}
+		personalWasFile = path !== null;
+	}
 	let integrationHelp = false;
 	let categoryDraft = { id: 0, name: '', icon: 'grid' };
 	function displayIconName(icon: RegistryIcon | undefined) {
@@ -195,9 +220,17 @@
 	$: shownPins = previewCards('pinned', shortcuts.pinnedApplications, drag, incomingPin);
 	$: shownPersonal = previewCards('personal', personalApplications, drag);
 	$: shownCatalog = previewCards('catalog', catalogResults, drag);
-	$: if (mounted) {
-		void refreshToken;
+	// Switching portals resets the view. Other instance changes (another user saving the theme,
+	// name or roles) only refresh data, so open editors and dialogs survive concurrent edits.
+	let loadedInstanceId: number | null | undefined;
+	let loadedRefreshToken = refreshToken;
+	$: if (mounted && instanceId !== loadedInstanceId) {
+		loadedInstanceId = instanceId;
+		loadedRefreshToken = refreshToken;
 		void load(true, instanceId);
+	} else if (mounted && refreshToken !== loadedRefreshToken) {
+		loadedRefreshToken = refreshToken;
+		schedulePortalReload();
 	}
 	$: pinnedEventScopes = [...new Set(shortcuts.pinnedApplications.map((app) => app.instanceId))]
 		.sort()
@@ -420,6 +453,9 @@
 	}
 	function openEditor(app?: PortalApp) {
 		draft = app ? { ...app } : newDraft();
+		// An existing card keeps its saved background; only newly typed file paths switch it.
+		draftWasFile = Boolean(app && looksLikeFileLink(app.url));
+		draftFileTypeAuto = false;
 		statusPrefix = savedEndpointPrefix(
 			app?.statusPath,
 			integrationSuffix[statusIntegration(app?.statusPath)]
@@ -543,6 +579,8 @@
 	function openPersonalEditor(app?: PersonalApplication) {
 		personalError = '';
 		catalogMatch = null;
+		personalWasFile = Boolean(app && looksLikeFileLink(app.url));
+		personalFileTypeAuto = false;
 		personalDraft = app
 			? { ...app }
 			: { id: 0, name: '', url: '', color: defaultApplicationColor, fileType: null, version: '' };
@@ -1435,6 +1473,7 @@
 								fullWidth
 								floating
 								on:select={(e) => {
+									personalFileTypeAuto = e.detail === 'file';
 									if (personalDraft && personalFileLink)
 										personalDraft.fileType =
 											e.detail === 'file' ? inferFileType(personalFileLink.path) : null;
@@ -1454,6 +1493,7 @@
 								fullWidth
 								floating
 								on:select={(e) => {
+									personalFileTypeAuto = false;
 									if (personalDraft) personalDraft.fileType = String(e.detail);
 								}}
 							/>
@@ -1661,7 +1701,9 @@
 								on:select={(e) => {
 									draft.bgMode = e.detail as 'color' | 'image' | 'file';
 									localBackgroundSource = draft.bgMode;
-									if (draft.bgMode === 'file' && !draft.fileType && draftFileLink)
+									// Choosing File Type picks the type from the path's extension.
+									draftFileTypeAuto = draft.bgMode === 'file';
+									if (draft.bgMode === 'file' && draftFileLink)
 										draft.fileType = inferFileType(draftFileLink.path);
 								}}
 							/>
@@ -1684,7 +1726,10 @@
 										'Other File'}
 									fullWidth
 									floating
-									on:select={(e) => (draft.fileType = String(e.detail))}
+									on:select={(e) => {
+										draftFileTypeAuto = false;
+										draft.fileType = String(e.detail);
+									}}
 								/>
 							</div>
 						{:else}<div class="field">
