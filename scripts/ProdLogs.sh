@@ -2,6 +2,9 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-ENV_FILE="${TRUNK_ENV_FILE:-$ROOT_DIR/.env}"
+cd "$ROOT_DIR"
 
-docker compose --env-file "$ENV_FILE" -p trunk-prod -f "$ROOT_DIR/compose.yml" logs -f --tail=200
+docker compose --env-file "$ROOT_DIR/.env.prod" -p trunk-prod \
+  -f docker-compose.base.yml \
+  -f docker-compose.prod.yml \
+  logs -f --tail=200

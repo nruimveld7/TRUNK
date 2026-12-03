@@ -1,0 +1,41 @@
+services:
+  nginx:
+    ports:
+      - "444:443"
+    volumes:
+      - ./nginx/conf.d.dev:/etc/nginx/conf.d:ro
+      - ./nginx/tls:/etc/nginx/certs:ro
+
+  trunk:
+    image: trunk:dev
+    build:
+      context: ./TRUNK
+      dockerfile: Dockerfile.dev
+    env_file:
+      - ./.env.dev
+    expose:
+      - "5173"
+    environment:
+      NODE_ENV: development
+      PROTOCOL_HEADER: x-forwarded-proto
+      HOST_HEADER: x-forwarded-host
+      TZ: America/Chicago
+      CHOKIDAR_USEPOLLING: "true"
+
+      MSSQL_HOST: sqlserver
+      MSSQL_PORT: "1433"
+      MSSQL_USER: sa
+      MSSQL_PASSWORD: "${SA_PASSWORD}"
+      MSSQL_DATABASE: trunk
+      MSSQL_ENCRYPT: "false"
+      MSSQL_TRUST_SERVER_CERT: "true"
+      SMTP_RELAY_HOST: "${SMTP_RELAY_HOST}"
+      SMTP_MAIL_FROM: "${SMTP_MAIL_FROM}"
+      EMAIL_RECIPIENT_OVERRIDE: "${EMAIL_RECIPIENT_OVERRIDE}"
+    volumes:
+      - ./TRUNK:/app
+      - dev_node_modules:/app/node_modules
+
+# Reuse dependencies across dev container removal/recreation.
+volumes:
+  dev_node_modules:

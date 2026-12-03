@@ -1,0 +1,124 @@
+.date-popover{
+    position: fixed;
+    z-index: 9999;
+    width: 300px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    padding: 10px;
+    user-select: none;
+}
+  
+.date-popover.is-hidden{
+    display:none;
+}
+  
+.date-popover__head{
+    display:grid;
+    grid-template-columns: 34px 1fr 34px;
+    align-items:center;
+    gap: 8px;
+    padding: 6px 4px 10px;
+}
+  
+.date-popover__label{
+    text-align:center;
+    font-weight: 700;
+    color: var(--text);
+    letter-spacing: .2px;
+}
+  
+.date-popover__btn{
+    border: 1px solid var(--btn-border);
+    background: var(--btn-bg);
+    color: var(--text);
+    border-radius: 10px;
+    height: 30px;
+    min-width: 30px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    line-height: 1;
+}
+  
+.date-popover__btn:hover{
+    filter: brightness(1.03);
+}
+
+.date-popover__btn:active{
+    transform: translateY(1px);
+}
+  
+.date-popover__btn:focus-visible{
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(124, 170, 255, .35);
+}
+  
+.date-popover__dow{
+    display:grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    padding: 0 4px 6px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    text-align:center;
+}
+  
+.date-popover__grid{
+    display:grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 6px;
+    padding: 4px;
+}
+  
+.date-popover__day{
+    border: 1px solid transparent;
+    border-radius: 10px;
+    height: 34px;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+}
+  
+.date-popover__day:hover{
+    border-color: var(--border);
+    background: var(--surface-2);
+}
+  
+.date-popover__day.is-outside{
+    color: var(--muted);
+    opacity: .7;
+}
+  
+.date-popover__day.is-today{
+    border-color: var(--btn-border);
+}
+  
+.date-popover__day.is-selected{
+    background: var(--btn-bg);
+    border-color: var(--btn-border);
+    font-weight: 800;
+}
+  
+.date-popover__footer{
+    display:flex;
+    justify-content:center;
+    gap: 8px;
+    padding: 10px 4px 4px;
+}
+  
+  
+.date-popover__today{
+    padding: 0 10px;
+    height: 30px;
+    border-radius: 10px;
+    border: 1px solid var(--btn-border);
+    background: var(--btn-bg);
+    cursor: pointer;
+    color: var(--text);
+}
+  

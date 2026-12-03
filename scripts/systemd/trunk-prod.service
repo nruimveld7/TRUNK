@@ -1,0 +1,18 @@
+[Unit]
+Description=Start TRUNK production stack at boot
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=hmelec
+Group=hmelec
+WorkingDirectory=/home/hmelec/TRUNK
+ExecStart=/home/hmelec/TRUNK/scripts/StartProd.sh
+ExecStop=/home/hmelec/TRUNK/scripts/StopProd.sh
+RemainAfterExit=yes
+TimeoutStartSec=0
+
+[Install]
+WantedBy=multi-user.target
